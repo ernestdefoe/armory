@@ -34,13 +34,16 @@ class BattlenetAuth
         $file = rtrim($this->paths->storage, '/\\').'/armory-token.key';
         if (! is_file($file)) {
             try {
-                file_put_contents($file, sodium_crypto_secretbox_keygen(), LOCK_EX);
-                @chmod($file, 0600);
+                $written = @file_put_contents($file, sodium_crypto_secretbox_keygen(), LOCK_EX);
             } catch (\Throwable $e) {
-                $this->logger->warning('Armory: could not create token key file', ['error' => $e->getMessage()]);
+                $written = false;
+            }
+            if ($written === false) {
+                $this->logger->warning('Armory: could not create token key file '.$file);
 
                 return null;
             }
+            @chmod($file, 0600);
         }
         $key = @file_get_contents($file);
 
@@ -51,7 +54,9 @@ class BattlenetAuth
     {
         $key = $this->tokenKey();
         if ($key === null) {
-            return $plain; // never lose the token; fall back to storing as-is
+            // Never store a Battle.net token in plaintext: a database dump
+            // alone would then expose it. storeLink() refuses the link instead.
+            throw new \RuntimeException('Armory: no token encryption key (is storage/ writable?)');
         }
         $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
 
@@ -177,13 +182,20 @@ class BattlenetAuth
         if ($owner && (int) $owner->user_id !== $userId) {
             return false; // linked to someone else
         }
+        try {
+            $encrypted = $this->encrypt((string) $token['access_token']);
+        } catch (\RuntimeException $e) {
+            $this->logger->error($e->getMessage());
+
+            return false;
+        }
         ArmoryBattlenetAccount::query()->updateOrCreate(
             ['user_id' => $userId],
             [
                 'bnet_id' => $bnetId,
                 'battletag' => $info['battletag'] ?? null,
                 'region' => $this->api->region(),
-                'access_token' => $this->encrypt((string) $token['access_token']),
+                'access_token' => $encrypted,
                 'token_expires_at' => isset($token['expires_in']) ? Carbon::now()->addSeconds((int) $token['expires_in']) : null,
             ]
         );

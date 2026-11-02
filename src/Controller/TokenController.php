@@ -15,7 +15,9 @@ use Psr\Http\Server\RequestHandlerInterface;
  * for the sparkline. Sampling is lazy: a fresh price is appended whenever
  * this endpoint is hit and the newest sample is older than six hours, so
  * the history builds itself from normal widget traffic (max 60 samples,
- * ~2 weeks at the 6h cadence).
+ * ~2 weeks at the 6h cadence). Kept in settings, not the cache: it is
+ * written at most every six hours, capped at ~1 KB, and must survive a
+ * cache clear (same for news_kills_seen and mplus_snapshot).
  */
 class TokenController implements RequestHandlerInterface
 {

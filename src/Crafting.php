@@ -4,7 +4,6 @@ namespace ErnestDefoe\Armory;
 
 use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Cache\Store;
-use Illuminate\Database\ConnectionInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -23,7 +22,6 @@ class Crafting
 
     public function __construct(
         protected SettingsRepositoryInterface $settings,
-        protected ConnectionInterface $db,
         protected BlizzardApi $api,
         protected LoggerInterface $log,
         protected ?Store $cache = null,
@@ -118,7 +116,7 @@ class Crafting
     /** ---- plumbing ------------------------------------------------- */
     protected function chars(): array
     {
-        return $this->db->table('armory_characters')
+        return ArmoryCharacter::query()
             ->join('users', 'users.id', '=', 'armory_characters.user_id')
             ->where('armory_characters.is_visible', true)
             ->orderByDesc('armory_characters.is_main')

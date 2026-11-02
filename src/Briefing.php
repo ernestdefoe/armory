@@ -4,6 +4,7 @@ namespace ErnestDefoe\Armory;
 
 use Carbon\Carbon;
 use ErnestDefoe\Armory\Support\GuildPoster;
+use Flarum\Discussion\Discussion;
 use Flarum\Settings\SettingsRepositoryInterface;
 use GuzzleHttp\Client;
 use Illuminate\Database\ConnectionInterface;
@@ -231,13 +232,26 @@ class Briefing
         }
 
         try {
+            // Through the Discussion model (not a raw table write) so model
+            // events fire and other extensions see the change. No
+            // DiscussionWasStickied event: that would add a "stickied" event
+            // post to every briefing.
             $previous = (int) $this->settings->get('armory.briefing_last_discussion_id');
-            if ($previous) {
-                $this->db->table('discussions')->where('id', $previous)->update(['is_sticky' => false]);
+            if ($previous && $previous !== $discussionId) {
+                $this->setSticky($previous, false);
             }
-            $this->db->table('discussions')->where('id', $discussionId)->update(['is_sticky' => true]);
+            $this->setSticky($discussionId, true);
         } catch (\Throwable $e) {
             // Pinning is cosmetic — never fail the briefing over it.
+        }
+    }
+
+    protected function setSticky(int $id, bool $sticky): void
+    {
+        $discussion = Discussion::query()->find($id);
+        if ($discussion && (bool) $discussion->getAttribute('is_sticky') !== $sticky) {
+            $discussion->setAttribute('is_sticky', $sticky);
+            $discussion->save();
         }
     }
 
