@@ -182,6 +182,7 @@ class BattlenetAuth
         if ($owner && (int) $owner->user_id !== $userId) {
             return false; // linked to someone else
         }
+
         try {
             $encrypted = $this->encrypt((string) $token['access_token']);
         } catch (\RuntimeException $e) {

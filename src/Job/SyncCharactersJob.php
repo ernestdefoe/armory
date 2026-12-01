@@ -16,7 +16,8 @@ class SyncCharactersJob implements ShouldQueue
 {
     // Queueable carries $queue, which the queue reads when it pushes the job
     // (fof/horizon warned "Undefined property ...::$queue" on every push).
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public function __construct(
         public int $userId
