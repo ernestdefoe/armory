@@ -14,6 +14,7 @@ import ArmoryListAvatar from './components/ArmoryListAvatar';
 import ArmoryPostPane from './components/ArmoryPostPane';
 import RecruitingWidget from './components/RecruitingWidget';
 import TokenWidget from './components/TokenWidget';
+import SetPasswordModal from './components/SetPasswordModal';
 import { processWowItems } from './wowItems';
 
 app.initializers.add('ernestdefoe-armory', () => {
@@ -144,7 +145,11 @@ app.initializers.add('ernestdefoe-armory', () => {
       document.documentElement.classList.add('armory-bnet-only');
     }
 
-    if (app.session.user && app.forum.attribute('armoryNeedsMain')) {
+    // Battle.net sign-ups choose a password before anything else, so turning
+    // Battle.net sign-in off later never locks them out.
+    if (app.session.user && app.forum.attribute('armoryNeedsPassword')) {
+      app.modal.show(SetPasswordModal);
+    } else if (app.session.user && app.forum.attribute('armoryNeedsMain')) {
       app.alerts.show(
         {
           type: 'success',

@@ -45,6 +45,16 @@ ernestdefoe-armory:
     guild_member_error: Could not load this character from Battle.net. They may need to log in to the game once and try again.
     guild_back_to_roster: Back to the roster
     bnet_only_error: New accounts are created by signing in with Battle.net.
+    set_password:
+      title: Set a password for your account
+      text: "You signed up with Battle.net. Choose a password so you can still sign in if Battle.net sign-in is ever turned off."
+      password: Password
+      confirm: Confirm password
+      after: "After this, you can sign in with Battle.net or with your username or email and this password."
+      submit: Save password
+      log_out: Log out
+      mismatch: The passwords don't match.
+      saved: Your password is set.
     needs_main_alert: Welcome to the pact — choose your primary character to complete your profile.
     needs_main_cta: Choose now
     pick_main_banner: Pick your primary character — it will represent you beside your posts and across the forum. Use the star on a character to choose.
@@ -167,6 +177,8 @@ ernestdefoe-armory:
     guild_help: "Set your guild's realm and exact in-game name to enable the guild roster (all members, pulled from Battle.net — no sign-in required)."
     bnet_only_label: Battle.net sign-ups only
     bnet_only_help: "Hide regular registration and require new members to sign up through Battle.net. Admins can still create accounts manually; existing password accounts keep working."
+    require_password_label: Require a password for Battle.net accounts
+    require_password_help: "Members who sign up through Battle.net must choose a password before they use the forum, so they can still sign in if Battle.net sign-in is turned off or Armory is disabled. Members who joined through Battle.net before this was added are asked on their next visit."
     briefing_label: Weekly guild briefing
     briefing_help: "Auto-post a \"This Week\" topic on reset day: this week's Mythic+ affixes, Darkmoon Faire status, guild calendar events, last week's boss kills and the WoW Token price. Needs the scheduler cron; run `php flarum armory:briefing --force` to post one right now."
     briefing_tag_label: Briefing tag (slug)

@@ -38,6 +38,7 @@ Admin → Armory:
 - **Battle.net Client ID and Secret,** and the **default region** (Americas, Europe, Korea or Taiwan).
 - **Guild realm and name:** your guild's exact in-game name, which turns on the guild roster, leaderboard and guild posts.
 - **Battle.net sign-ups only:** hides regular registration. Admins can still create accounts by hand, and existing password accounts keep working.
+- **Require a password for Battle.net accounts** (on by default): members who sign up through Battle.net choose a password right after joining, and earlier Battle.net members are asked on their next visit. If you later turn Battle.net sign-in off or disable Armory, nobody is locked out.
 - **Now recruiting:** tick the classes you're recruiting, with an optional note for each.
 - **Weekly briefing, raid recaps, first-kill news, patch notes and strategy hubs:** each a switch, each with the tag its threads are posted under. Raid recaps also need a free Warcraft Logs API client.
 - **Calendar events:** a switch.

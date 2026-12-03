@@ -3,6 +3,7 @@
 namespace ErnestDefoe\Armory\Api;
 
 use ErnestDefoe\Armory\ArmoryBattlenetAccount;
+use ErnestDefoe\Armory\BattlenetPassword;
 use ErnestDefoe\Armory\ArmoryCharacter;
 use ErnestDefoe\Armory\ClassIcons;
 use ErnestDefoe\Armory\PlayableClasses;
@@ -15,6 +16,8 @@ use Flarum\Settings\SettingsRepositoryInterface;
  * dependencies (settings, the class-icon service) are constructor-injected
  * rather than resolved inline inside the getter closure.
  *
+ * - armoryNeedsPassword: the signed-in member signed up through Battle.net and
+ *   must choose a password (when the admin setting asks for it).
  * - armoryNeedsMain: per-actor "choose your primary character" onboarding nudge.
  * - armoryRecruiting: the guild's now-recruiting list, each class decorated with
  *   its official Blizzard icon (same payload for every visitor).
@@ -24,12 +27,16 @@ class ForumResourceFields
     public function __construct(
         protected SettingsRepositoryInterface $settings,
         protected ClassIcons $icons,
+        protected BattlenetPassword $passwords,
     ) {
     }
 
     public function __invoke(): array
     {
         return [
+            Attribute::make('armoryNeedsPassword')
+                ->get(fn ($forum, Context $context) => $this->passwords->required() && $this->passwords->pending($context->getActor())),
+
             Attribute::make('armoryNeedsMain')
                 ->get(function ($forum, Context $context) {
                     $actor = $context->getActor();

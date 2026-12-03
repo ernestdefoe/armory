@@ -8,6 +8,7 @@ use ErnestDefoe\Armory\Api\ForumResourceFields;
 use ErnestDefoe\Armory\Api\UserResourceFields;
 use ErnestDefoe\Armory\Controller;
 use ErnestDefoe\Armory\Listener\RequireBattlenetSignUp;
+use ErnestDefoe\Armory\Listener\TrackBattlenetPassword;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
 use Flarum\Extend;
@@ -60,6 +61,7 @@ return [
     // login button only shows once an admin has configured the API client).
     (new Extend\Settings())
         ->default('armory.bnet_only', false)
+        ->default('armory.require_password', true)
         ->default('armory.briefing_enabled', false)
         ->default('armory.briefing_pin', true)
         ->default('armory.calendar_sync_enabled', false)
@@ -73,7 +75,10 @@ return [
     // Server-side gate for "Battle.net only" registrations (the hidden Sign Up
     // buttons are convenience, not security).
     (new Extend\Event())
-        ->listen(Saving::class, RequireBattlenetSignUp::class),
+        ->listen(Saving::class, RequireBattlenetSignUp::class)
+        // Battle.net sign-ups have no password of their own: track them until
+        // they choose one, so turning Battle.net sign-in off never locks them out.
+        ->subscribe(TrackBattlenetPassword::class),
 
     // Battle.net OAuth dance — forum (browser) routes: they carry the session,
     // so the signed-in member is resolved via RequestUtil::getActor.
@@ -104,6 +109,7 @@ return [
         ->get('/armory/search', 'armory.search', Controller\SearchController::class)
         ->get('/armory/lookup-extra/{realm}/{name}/{kind}', 'armory.lookup.extra', Controller\LookupExtraController::class)
         ->post('/armory/sync', 'armory.sync', Controller\SyncController::class)
+        ->post('/armory/password', 'armory.password', Controller\SetPasswordController::class)
         ->post('/armory/character/{id}/{action}', 'armory.action', Controller\ActionController::class),
 
     // Per-actor nudge: true when the signed-in member has (or is about to get)

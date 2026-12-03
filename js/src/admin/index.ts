@@ -51,6 +51,12 @@ export const extend = [
       help: app.translator.trans('ernestdefoe-armory.admin.bnet_only_help'),
     }))
     .setting(() => ({
+      setting: 'armory.require_password',
+      type: 'boolean',
+      label: app.translator.trans('ernestdefoe-armory.admin.require_password_label'),
+      help: app.translator.trans('ernestdefoe-armory.admin.require_password_help'),
+    }))
+    .setting(() => ({
       setting: 'armory.briefing_enabled',
       type: 'boolean',
       label: app.translator.trans('ernestdefoe-armory.admin.briefing_label'),
