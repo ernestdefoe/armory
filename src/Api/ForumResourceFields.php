@@ -3,8 +3,8 @@
 namespace ErnestDefoe\Armory\Api;
 
 use ErnestDefoe\Armory\ArmoryBattlenetAccount;
-use ErnestDefoe\Armory\BattlenetPassword;
 use ErnestDefoe\Armory\ArmoryCharacter;
+use ErnestDefoe\Armory\BattlenetPassword;
 use ErnestDefoe\Armory\ClassIcons;
 use ErnestDefoe\Armory\PlayableClasses;
 use Flarum\Api\Context;
