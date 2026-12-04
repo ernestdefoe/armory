@@ -45,7 +45,10 @@
                 "name": "fab fa-battle-net",
                 "backgroundColor": "#148EFF",
                 "color": "#fff"
-            }
+            },
+            "optional-dependencies": [
+                "fof/oauth"
+            ]
         },
         "flarum-cli": {
             "modules": {
@@ -57,7 +60,8 @@
     },
     "require-dev": {
         "flarum/phpstan": "^2.0",
-        "flarum/testing": "^2.0"
+        "flarum/testing": "^2.0",
+        "fof/oauth": "^2.0"
     },
     "scripts": {
         "test": [

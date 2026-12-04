@@ -32,6 +32,7 @@ export const extend = [
       },
       default: 'us',
       label: app.translator.trans('ernestdefoe-armory.admin.region'),
+      help: app.translator.trans('ernestdefoe-armory.admin.region_help'),
     }))
     .setting(() => ({
       setting: 'armory.guild_realm',
@@ -43,6 +44,7 @@ export const extend = [
       setting: 'armory.guild_name',
       type: 'text',
       label: app.translator.trans('ernestdefoe-armory.admin.guild_name'),
+      help: app.translator.trans('ernestdefoe-armory.admin.guild_name_help'),
     }))
     .setting(() => ({
       setting: 'armory.bnet_only',

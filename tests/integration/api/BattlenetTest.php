@@ -57,7 +57,7 @@ class BattlenetTest extends TestCase
     #[Test]
     public function sign_in_goes_nowhere_until_battlenet_is_configured()
     {
-        $response = $this->send($this->request('GET', '/auth/battlenet'));
+        $response = $this->send($this->request('GET', '/auth/battlenet/login'));
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame('/', $response->getHeaderLine('Location'));
@@ -69,7 +69,7 @@ class BattlenetTest extends TestCase
     {
         $this->configure();
 
-        $response = $this->send($this->request('GET', '/auth/battlenet'));
+        $response = $this->send($this->request('GET', '/auth/battlenet/login'));
         $location = $response->getHeaderLine('Location');
         parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
 
@@ -83,6 +83,17 @@ class BattlenetTest extends TestCase
     }
 
     #[Test]
+    public function the_old_start_path_still_works_without_fof_oauth()
+    {
+        $this->configure();
+
+        $response = $this->send($this->request('GET', '/auth/battlenet'));
+
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertStringStartsWith('https://oauth.battle.net/authorize?', $response->getHeaderLine('Location'));
+    }
+
+    #[Test]
     public function a_callback_is_honoured_only_in_the_browser_that_started_it()
     {
         $this->configure();
@@ -90,7 +101,7 @@ class BattlenetTest extends TestCase
         $battlenet = $container->make(FakeBattlenet::class);
         $container->instance(BlizzardApi::class, $battlenet);
 
-        $start = $this->send($this->request('GET', '/auth/battlenet'));
+        $start = $this->send($this->request('GET', '/auth/battlenet/login'));
         parse_str((string) parse_url($start->getHeaderLine('Location'), PHP_URL_QUERY), $query);
         $callback = fn (ResponseInterface $session) => $this->send(
             $this->requestWithCookiesFrom($this->request('GET', '/auth/battlenet/callback'), $session)

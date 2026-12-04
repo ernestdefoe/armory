@@ -36,7 +36,7 @@ Admin → Armory:
 ![Armory's settings: Battle.net client, region, guild, Battle.net-only sign-ups and the automatic guild posts](screenshots/admin.png)
 
 - **Battle.net Client ID and Secret,** and the **default region** (Americas, Europe, Korea or Taiwan).
-- **Guild realm and name:** your guild's exact in-game name, which turns on the guild roster, leaderboard and guild posts.
+- **Guild realm and name:** the realm's name exactly as it shows in game (for example `Argent Dawn`, not a realm type like `Normal`) and the guild's exact in-game name. Together they turn on the guild roster, leaderboard and guild posts.
 - **Battle.net sign-ups only:** hides regular registration. Admins can still create accounts by hand, and existing password accounts keep working.
 - **Require a password for Battle.net accounts** (on by default): members who sign up through Battle.net choose a password right after joining, and earlier Battle.net members are asked on their next visit. If you later turn Battle.net sign-in off or disable Armory, nobody is locked out.
 - **Now recruiting:** tick the classes you're recruiting, with an optional note for each.
@@ -52,6 +52,8 @@ Admin → Armory:
 - **The Great Vault figure for Mythic+ is a floor.** Blizzard reports one best run per dungeon each week, so repeat runs of the same dungeon count once. World and delve slots aren't shown, because Blizzard doesn't expose them.
 - **Needs the scheduler.** Briefings, recaps, news, the leaderboard and calendar events run from `php flarum schedule:run`, which should run from cron every minute. Each has a command to run it by hand, given in its setting's help text.
 - **Theme-aware.** Colours follow your forum's light and dark schemes.
+- **Built for Retail.** Armory uses the Retail World of Warcraft API. On WoW: Forever, members report that character and guild lookups work; the weekly briefing, raid recaps and WoW Token prices are Retail-only for now.
+- **Works beside FoF OAuth.** Battle.net sign-in starts at `/auth/battlenet/login` and returns to `/auth/battlenet/callback`, so FoF OAuth's `/auth/...` login routes never collide with it, in either load order.
 
 ## Installation
 
@@ -70,7 +72,7 @@ Then enable **Armory** in the admin panel and:
 ## Updating
 
 ```bash
-composer update ernestdefoe/armory
+composer require ernestdefoe/armory:^0.16
 php flarum migrate
 php flarum cache:clear
 ```

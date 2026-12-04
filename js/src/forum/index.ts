@@ -119,7 +119,7 @@ app.initializers.add('ernestdefoe-armory', () => {
     items.add(
       'battlenet',
       LogInButton.component(
-        { className: 'Button LogInButton--battlenet', icon: 'fab fa-battle-net', path: '/auth/battlenet' },
+        { className: 'Button LogInButton--battlenet', icon: 'fab fa-battle-net', path: '/auth/battlenet/login' },
         trans('log_in_with_battlenet')
       )
     );

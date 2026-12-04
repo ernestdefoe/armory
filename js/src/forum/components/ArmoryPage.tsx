@@ -214,7 +214,7 @@ export default class ArmoryPage extends Page {
         // re-list the account and pick up newly created characters. The callback
         // re-syncs automatically with the fresh token.
         if (r && (r.reason === 'reauth' || r.reason === 'not_linked' || r.reason === 'profile_unavailable')) {
-          window.location.href = app.forum.attribute('baseUrl') + '/auth/battlenet';
+          window.location.href = app.forum.attribute('baseUrl') + '/auth/battlenet/login';
           return;
         }
         // The sync now runs in the background (queued so ~60 Blizzard calls never
@@ -403,7 +403,7 @@ export default class ArmoryPage extends Page {
             {tr('connect_prompt')}
             <br />
             <br />
-            <a className="Button Button--primary" href="/auth/battlenet">
+            <a className="Button Button--primary" href={app.forum.attribute('baseUrl') + '/auth/battlenet/login'}>
               {app.translator.trans('ernestdefoe-armory.forum.log_in_with_battlenet')}
             </a>
           </div>

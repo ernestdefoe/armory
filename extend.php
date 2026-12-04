@@ -81,10 +81,22 @@ return [
         ->subscribe(TrackBattlenetPassword::class),
 
     // Battle.net OAuth dance — forum (browser) routes: they carry the session,
-    // so the signed-in member is resolved via RequestUtil::getActor.
+    // so the signed-in member is resolved via RequestUtil::getActor. Both paths
+    // have two segments, so a `/auth/{provider}` catch-all (older fof/oauth)
+    // can never shadow them, whatever the load order. The callback is the
+    // Redirect URL registered at Blizzard: it must never move.
     (new Extend\Routes('forum'))
-        ->get('/auth/battlenet', 'armory.bnet.redirect', Controller\RedirectController::class)
+        ->get('/auth/battlenet/login', 'armory.bnet.redirect', Controller\RedirectController::class)
         ->get('/auth/battlenet/callback', 'armory.bnet.callback', Controller\CallbackController::class),
+
+    // The pre-0.16.1 start path, for old links. A static `/auth/battlenet`
+    // registered after fof/oauth's `/auth/{provider}` stops FastRoute from
+    // booting the whole forum, so it only exists while fof/oauth is off.
+    (new Extend\Conditional())
+        ->whenExtensionDisabled('fof-oauth', fn () => [
+            (new Extend\Routes('forum'))
+                ->get('/auth/battlenet', 'armory.bnet.redirect.legacy', Controller\RedirectController::class),
+        ]),
 
     // JSON API.
     (new Extend\Routes('api'))
