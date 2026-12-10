@@ -43,6 +43,50 @@ class BlizzardApi
         return in_array($r, self::REGIONS, true) ? $r : 'us';
     }
 
+    /**
+     * WoW: Forever (beta) instead of Retail. Forever has rulesets, not realms:
+     * its namespaces are `{kind}-forever-{region}`, characters are addressed
+     * by a `{name}-{surname}` slug and guilds by their own slug alone.
+     * Community-documented, not yet in Blizzard's developer docs.
+     */
+    public function forever(): bool
+    {
+        return (string) $this->settings->get('armory.game') === 'forever';
+    }
+
+    /** The namespace for static, dynamic or profile data in the forum's game. */
+    public function ns(string $kind, string $region): string
+    {
+        return $this->forever() ? "{$kind}-forever-{$region}" : "{$kind}-{$region}";
+    }
+
+    /** A Forever character's API slug: "Judy Judgement" or "judy-judgement" → "judy-judgement". */
+    public static function foreverSlug(string $name): string
+    {
+        return (string) preg_replace('/[\s-]+/u', '-', mb_strtolower(trim($name)));
+    }
+
+    /** A Forever character as Armory stores it: name and surname, as shown in game. */
+    public static function foreverName(array $c): string
+    {
+        return trim(((string) ($c['name'] ?? '')).' '.((string) ($c['surname'] ?? '')));
+    }
+
+    /** What stands in for the realm on a Forever character or guild: its ruleset. */
+    public static function foreverRuleset(array $c): string
+    {
+        $r = $c['ruleset'] ?? null;
+        $slug = is_array($r) ? (string) ($r['slug'] ?? preg_replace('/[^a-z0-9]+/', '-', mb_strtolower((string) ($r['name'] ?? '')))) : '';
+
+        return trim($slug, '-') !== '' ? trim($slug, '-') : 'forever';
+    }
+
+    /** The guild API path: Retail guilds live under a realm, Forever guilds don't. */
+    private function guildPath(string $realmSlug, string $guildSlug, string $suffix): string
+    {
+        return '/data/wow/guild/'.($this->forever() ? '' : rawurlencode($realmSlug).'/').rawurlencode($guildSlug).$suffix;
+    }
+
     public function configured(): bool
     {
         return $this->clientId() !== '' && $this->clientSecret() !== '';
@@ -109,7 +153,7 @@ class BlizzardApi
     public function accountProfile(string $userToken, string $region): ?array
     {
         return $this->getJson($this->apiHost($region).'/profile/user/wow', $userToken, [
-            'namespace' => "profile-{$region}", 'locale' => 'en_US',
+            'namespace' => $this->ns('profile', $region), 'locale' => 'en_US',
         ]);
     }
 
@@ -125,8 +169,8 @@ class BlizzardApi
             return null;
         }
 
-        return $this->getJson($this->apiHost($region).'/data/wow/guild/'.rawurlencode($realmSlug).'/'.rawurlencode($guildSlug).'/roster', $token, [
-            'namespace' => "profile-{$region}", 'locale' => 'en_US',
+        return $this->getJson($this->apiHost($region).$this->guildPath($realmSlug, $guildSlug, '/roster'), $token, [
+            'namespace' => $this->ns('profile', $region), 'locale' => 'en_US',
         ]);
     }
 
@@ -141,8 +185,8 @@ class BlizzardApi
             return null;
         }
 
-        return $this->getJson($this->apiHost($region).'/data/wow/guild/'.rawurlencode($realmSlug).'/'.rawurlencode($guildSlug).'/activity', $token, [
-            'namespace' => "profile-{$region}", 'locale' => 'en_US',
+        return $this->getJson($this->apiHost($region).$this->guildPath($realmSlug, $guildSlug, '/activity'), $token, [
+            'namespace' => $this->ns('profile', $region), 'locale' => 'en_US',
         ]);
     }
 
@@ -155,7 +199,7 @@ class BlizzardApi
         }
 
         $data = $this->getJson($this->apiHost($region).'/data/wow/token/index', $token, [
-            'namespace' => "dynamic-{$region}", 'locale' => 'en_US',
+            'namespace' => $this->ns('dynamic', $region), 'locale' => 'en_US',
         ]);
 
         return is_numeric($data['price'] ?? null) ? (int) $data['price'] : null;
@@ -173,7 +217,7 @@ class BlizzardApi
         }
 
         $media = $this->getJson($this->apiHost($region).'/data/wow/media/playable-class/'.$classId, $token, [
-            'namespace' => "static-{$region}", 'locale' => 'en_US',
+            'namespace' => $this->ns('static', $region), 'locale' => 'en_US',
         ]);
 
         foreach (($media['assets'] ?? []) as $asset) {
@@ -295,7 +339,7 @@ class BlizzardApi
         }
 
         return $this->getJson($this->apiHost($region).'/data/wow/item/'.$id, $token, [
-            'namespace' => "static-{$region}", 'locale' => 'en_US',
+            'namespace' => $this->ns('static', $region), 'locale' => 'en_US',
         ]);
     }
 
@@ -312,7 +356,7 @@ class BlizzardApi
         if (! $token) {
             return null;
         }
-        $data = $this->getJson($this->apiHost($region).'/data/wow/media/item/'.$id, $token, ['namespace' => "static-{$region}"]);
+        $data = $this->getJson($this->apiHost($region).'/data/wow/media/item/'.$id, $token, ['namespace' => $this->ns('static', $region)]);
         $url = null;
         foreach ($data['assets'] ?? [] as $a) {
             if (($a['key'] ?? '') === 'icon') {
@@ -337,7 +381,7 @@ class BlizzardApi
             return [];
         }
         $data = $this->getJson($this->apiHost($region).'/data/wow/search/item', $token, [
-            'namespace' => "static-{$region}",
+            'namespace' => $this->ns('static', $region),
             'name.en_US' => $q,
             'orderby' => 'id',
             '_pageSize' => 20,
@@ -367,9 +411,11 @@ class BlizzardApi
         if (! $token) {
             return null;
         }
-        $path = '/profile/wow/character/'.$rs.'/'.rawurlencode(mb_strtolower($name)).$suffix;
+        $path = $this->forever()
+            ? '/profile/wow/character/'.rawurlencode(self::foreverSlug($name)).$suffix
+            : '/profile/wow/character/'.$rs.'/'.rawurlencode(mb_strtolower($name)).$suffix;
 
-        return $this->getJson($this->apiHost($region).$path, $token, ['namespace' => "profile-{$region}", 'locale' => 'en_US']);
+        return $this->getJson($this->apiHost($region).$path, $token, ['namespace' => $this->ns('profile', $region), 'locale' => 'en_US']);
     }
 
     private function getJson(string $url, string $token, array $query = []): ?array

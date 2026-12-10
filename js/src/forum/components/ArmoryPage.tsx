@@ -131,7 +131,8 @@ export default class ArmoryPage extends Page {
 
   doSearch(e?: Event) {
     if (e) e.preventDefault();
-    const realm = this.searchRealm.trim();
+    // Forever has rulesets, not realms: the name and surname find the character.
+    const realm = app.forum.attribute('armory.game') === 'forever' ? 'forever' : this.searchRealm.trim();
     const name = this.searchName.trim();
     if (!realm || !name || this.searching) return;
     this.searching = true;
@@ -318,17 +319,19 @@ export default class ArmoryPage extends Page {
             <option value={v}>{l}</option>
           ))}
         </select>
-        <input
-          className="FormControl ar-search-realm"
-          placeholder={tr('search_realm')}
-          value={this.searchRealm}
-          oninput={(e: any) => {
-            this.searchRealm = e.target.value;
-          }}
-        />
+        {app.forum.attribute('armory.game') === 'forever' ? null : (
+          <input
+            className="FormControl ar-search-realm"
+            placeholder={tr('search_realm')}
+            value={this.searchRealm}
+            oninput={(e: any) => {
+              this.searchRealm = e.target.value;
+            }}
+          />
+        )}
         <input
           className="FormControl ar-search-name"
-          placeholder={tr('search_name')}
+          placeholder={tr(app.forum.attribute('armory.game') === 'forever' ? 'search_name_forever' : 'search_name')}
           value={this.searchName}
           oninput={(e: any) => {
             this.searchName = e.target.value;

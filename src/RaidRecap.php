@@ -42,7 +42,10 @@ class RaidRecap
 
     public function enabled(): bool
     {
+        // Warcraft Logs finds a guild by realm; Forever guilds have none, so
+        // recaps stay Retail-only until Warcraft Logs covers Forever.
         return (bool) $this->settings->get('armory.wcl_enabled')
+            && (string) $this->settings->get('armory.game') !== 'forever'
             && $this->wcl->configured()
             && trim((string) $this->settings->get('armory.guild_name')) !== '';
     }

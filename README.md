@@ -36,7 +36,8 @@ Admin → Armory:
 ![Armory's settings: Battle.net client, region, guild, Battle.net-only sign-ups and the automatic guild posts](screenshots/admin.png)
 
 - **Battle.net Client ID and Secret,** and the **default region** (Americas, Europe, Korea or Taiwan).
-- **Guild realm and name:** the realm's name exactly as it shows in game (for example `Argent Dawn`, not a realm type like `Normal`) and the guild's exact in-game name. Together they turn on the guild roster, leaderboard and guild posts.
+- **Game:** Retail World of Warcraft (the default) or **WoW: Forever (beta)**. Forever has rulesets (PvP, Normal, Roleplay) instead of realms, so characters are looked up by name and surname and the guild by its name alone.
+- **Guild realm and name:** on Retail, the realm's name exactly as it shows in game (for example `Argent Dawn`, not a realm type like `Normal`) and the guild's exact in-game name. On WoW: Forever, leave the realm blank: the region and guild name are enough. Together they turn on the guild roster, leaderboard and guild posts.
 - **Battle.net sign-ups only:** hides regular registration. Admins can still create accounts by hand, and existing password accounts keep working.
 - **Require a password for Battle.net accounts** (on by default): members who sign up through Battle.net choose a password right after joining, and earlier Battle.net members are asked on their next visit. If you later turn Battle.net sign-in off or disable Armory, nobody is locked out.
 - **Now recruiting:** tick the classes you're recruiting, with an optional note for each.
@@ -52,7 +53,7 @@ Admin → Armory:
 - **The Great Vault figure for Mythic+ is a floor.** Blizzard reports one best run per dungeon each week, so repeat runs of the same dungeon count once. World and delve slots aren't shown, because Blizzard doesn't expose them.
 - **Needs the scheduler.** Briefings, recaps, news, the leaderboard and calendar events run from `php flarum schedule:run`, which should run from cron every minute. Each has a command to run it by hand, given in its setting's help text.
 - **Theme-aware.** Colours follow your forum's light and dark schemes.
-- **Built for Retail.** Armory uses the Retail World of Warcraft API. On WoW: Forever, members report that character and guild lookups work; the weekly briefing, raid recaps and WoW Token prices are Retail-only for now.
+- **WoW: Forever is in beta.** Set **Game** to WoW: Forever and Armory uses Forever's own Battle.net data (characters by name and surname, guilds by name, ruleset in place of realm). Blizzard hasn't documented the Forever API yet, so this follows what the community has mapped and may need adjusting. On Forever the weekly briefing skips the Mythic+ affixes, and raid recaps stay off, because Warcraft Logs finds a guild by its realm.
 - **Works beside FoF OAuth.** Battle.net sign-in starts at `/auth/battlenet/login` and returns to `/auth/battlenet/callback`, so FoF OAuth's `/auth/...` login routes never collide with it, in either load order.
 
 ## Installation

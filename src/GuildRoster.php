@@ -30,7 +30,7 @@ class GuildRoster
     /** The configured guild's full roster (cached 1h), or null when unset/unavailable. */
     public function roster(bool $fresh = false): ?array
     {
-        $realm = trim((string) $this->settings->get('armory.guild_realm'));
+        $realm = $this->api->forever() ? 'forever' : trim((string) $this->settings->get('armory.guild_realm'));
         $name = trim((string) $this->settings->get('armory.guild_name'));
         if ($realm === '' || $name === '') {
             return null;
@@ -52,7 +52,7 @@ class GuildRoster
         // Connected realms: the guild entity lives under its CREATION realm's
         // slug (often not the realm members play on). On a miss, resolve the
         // canonical slug from a synced member's profile and retry once.
-        if (! is_array($raw)) {
+        if (! is_array($raw) && ! $this->api->forever()) {
             $canonical = $this->canonicalGuildRealm($region, $guildSlug);
             if ($canonical !== null && $canonical !== $realmSlug) {
                 $raw = $this->api->guildRoster($region, $canonical, $guildSlug);
@@ -70,8 +70,8 @@ class GuildRoster
                 continue;
             }
             $members[] = [
-                'name' => (string) $c['name'],
-                'realm' => (string) ($c['realm']['slug'] ?? $realmSlug),
+                'name' => $this->api->forever() ? BlizzardApi::foreverName($c) : (string) $c['name'],
+                'realm' => $this->api->forever() ? BlizzardApi::foreverRuleset($c) : (string) ($c['realm']['slug'] ?? $realmSlug),
                 'level' => (int) ($c['level'] ?? 0),
                 'class' => self::GUILD_CLASSES[(int) ($c['playable_class']['id'] ?? 0)] ?? null,
                 'rank' => (int) ($m['rank'] ?? 99),
@@ -81,7 +81,7 @@ class GuildRoster
 
         $data = [
             'guild' => (string) ($raw['guild']['name'] ?? ''),
-            'realm' => (string) ($raw['guild']['realm']['slug'] ?? $realmSlug),
+            'realm' => $this->api->forever() ? BlizzardApi::foreverRuleset((array) ($raw['guild'] ?? [])) : (string) ($raw['guild']['realm']['slug'] ?? $realmSlug),
             'members' => $members,
         ];
         $this->cache?->put($key, $data, 3600);
@@ -97,7 +97,7 @@ class GuildRoster
      */
     public function recentActivity(int $days = 7): ?array
     {
-        $realm = trim((string) $this->settings->get('armory.guild_realm'));
+        $realm = $this->api->forever() ? 'forever' : trim((string) $this->settings->get('armory.guild_realm'));
         $name = trim((string) $this->settings->get('armory.guild_name'));
         if ($realm === '' || $name === '') {
             return null;
@@ -112,7 +112,7 @@ class GuildRoster
             $raw = $hit;
         } else {
             $raw = $this->api->guildActivity($region, $realmSlug, $guildSlug);
-            if (! is_array($raw)) {
+            if (! is_array($raw) && ! $this->api->forever()) {
                 $canonical = $this->canonicalGuildRealm($region, $guildSlug);
                 if ($canonical !== null && $canonical !== $realmSlug) {
                     $raw = $this->api->guildActivity($region, $canonical, $guildSlug);

@@ -71,6 +71,7 @@ ernestdefoe-armory:
       search_failed: Could not run that lookup.
       search_realm: Realm (e.g. Argent Dawn)
       search_name: Character name
+      search_name_forever: Name and surname (e.g. Judy Judgement)
       search_button: Look up
       my_characters: My characters
       import_failed: Import failed.
@@ -171,10 +172,14 @@ ernestdefoe-armory:
     client_id: Battle.net Client ID
     client_secret: Battle.net Client Secret
     client_help: "Create an API client at develop.battle.net/access/clients and set its Redirect URL to https://YOUR-FORUM/auth/battlenet/callback. Then paste the id + secret here."
+    game: Game
+    game_retail: Retail World of Warcraft
+    game_forever: "WoW: Forever (beta)"
+    game_help: "Which game your guild plays. WoW: Forever has rulesets (PvP, Normal, Roleplay) instead of realms, so characters are found by name and surname and the guild by its name alone. Forever support is new: on Forever the weekly briefing skips Mythic+ affixes, and raid recaps stay off until Warcraft Logs covers Forever."
     region: Default region
-    region_help: "The Battle.net region your guild plays in; lookups and the guild roster use it. Armory is built for Retail World of Warcraft. On WoW: Forever, members report that character and guild lookups work; the weekly briefing, raid recaps and WoW Token prices are Retail-only for now."
+    region_help: "The Battle.net region your guild plays in (Americas, Europe, Korea or Taiwan). Lookups and the guild roster use it."
     guild_realm: Guild realm
-    guild_help: "Your realm's NAME exactly as it shows in game, e.g. Argent Dawn or Area 52. Not a realm type such as Normal, PvP or RP. Together with the guild name it turns on the guild roster, leaderboard and guild posts (pulled from Battle.net, no sign-in needed)."
+    guild_help: "Retail: your realm's NAME exactly as it shows in game, e.g. Argent Dawn or Area 52, not a realm type such as Normal, PvP or RP. WoW: Forever has no realm names, so leave this blank: the region and guild name are enough. With the guild name it turns on the guild roster, leaderboard and guild posts (pulled from Battle.net, no sign-in needed)."
     guild_name: Guild name
     guild_name_help: "Your guild's exact in-game name, spaces and accents included, e.g. Method or Les Sœurs."
     bnet_only_label: Battle.net sign-ups only
@@ -182,14 +187,14 @@ ernestdefoe-armory:
     require_password_label: Require a password for Battle.net accounts
     require_password_help: "Members who sign up through Battle.net must choose a password before they use the forum, so they can still sign in if Battle.net sign-in is turned off or Armory is disabled. Members who joined through Battle.net before this was added are asked on their next visit."
     briefing_label: Weekly guild briefing
-    briefing_help: "Auto-post a \"This Week\" topic on reset day: this week's Mythic+ affixes, Darkmoon Faire status, guild calendar events, last week's boss kills and the WoW Token price. Retail only. Needs the scheduler cron; run `php flarum armory:briefing --force` to post one right now."
+    briefing_help: "Auto-post a \"This Week\" topic on reset day: this week's Mythic+ affixes, Darkmoon Faire status, guild calendar events, last week's boss kills and the WoW Token price. On WoW: Forever it skips the Mythic+ affixes. Needs the scheduler cron; run `php flarum armory:briefing --force` to post one right now."
     briefing_tag_label: Briefing tag (slug)
     briefing_tag_help: "The tag new briefings are posted under, e.g. guild-news. Leave blank for no tag."
     briefing_pin_label: Pin the latest briefing (unpins the previous one)
     calendar_sync_label: Auto-populate the calendar with WoW events
     calendar_sync_help: "Adds upcoming Darkmoon Faire weeks and weekly resets to the ernestdefoe/calendar extension (needs it installed). Insert-only: edit or delete any generated event and it stays that way. Run `php flarum armory:calendar-sync` to fill it right now."
     wcl_label: Post raid recaps from Warcraft Logs
-    wcl_help: "After each raid night, a recap thread is posted from the guild's latest public Warcraft Logs report: boss kills and wipes with best pulls, the night's top parses and a link to the full log. Retail only. Checked hourly; run `php flarum armory:raid-recap` to post one right now."
+    wcl_help: "After each raid night, a recap thread is posted from the guild's latest public Warcraft Logs report: boss kills and wipes with best pulls, the night's top parses and a link to the full log. Retail only: Warcraft Logs finds a guild by its realm, which Forever guilds don't have. Checked hourly; run `php flarum armory:raid-recap` to post one right now."
     wcl_client_id_label: Warcraft Logs client ID
     wcl_client_id_help: "Create a free API client at warcraftlogs.com/api/clients — only the guild's public reports are read."
     wcl_client_secret_label: Warcraft Logs client secret

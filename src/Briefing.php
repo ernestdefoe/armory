@@ -106,7 +106,8 @@ class Briefing
 
         $parts[] = "### 🎁 {$this->t('vault_heading')}\n\n".$this->t('vault_body');
 
-        if ($affixes = $this->affixes()) {
+        // Raider.IO's affixes are Retail's; Forever has no source for them yet.
+        if (! $this->api->forever() && ($affixes = $this->affixes())) {
             $parts[] = "### 🌀 {$this->t('affixes_heading')}\n\n".$affixes;
         }
 

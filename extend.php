@@ -70,7 +70,9 @@ return [
         ->default('armory.patchnotes_enabled', false)
         ->default('armory.strategy_enabled', false)
         ->serializeToForum('armory.configured', 'armory.client_id', fn ($v) => trim((string) $v) !== '')
-        ->serializeToForum('armory.bnetOnly', 'armory.bnet_only', fn ($v) => (bool) (int) $v),
+        ->default('armory.game', 'retail')
+        ->serializeToForum('armory.bnetOnly', 'armory.bnet_only', fn ($v) => (bool) (int) $v)
+        ->serializeToForum('armory.game', 'armory.game', fn ($v) => $v === 'forever' ? 'forever' : 'retail'),
 
     // Server-side gate for "Battle.net only" registrations (the hidden Sign Up
     // buttons are convenience, not security).

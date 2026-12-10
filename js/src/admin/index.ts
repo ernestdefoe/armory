@@ -22,6 +22,17 @@ export const extend = [
       label: app.translator.trans('ernestdefoe-armory.admin.client_secret'),
     }))
     .setting(() => ({
+      setting: 'armory.game',
+      type: 'select',
+      options: {
+        retail: app.translator.trans('ernestdefoe-armory.admin.game_retail'),
+        forever: app.translator.trans('ernestdefoe-armory.admin.game_forever'),
+      },
+      default: 'retail',
+      label: app.translator.trans('ernestdefoe-armory.admin.game'),
+      help: app.translator.trans('ernestdefoe-armory.admin.game_help'),
+    }))
+    .setting(() => ({
       setting: 'armory.region',
       type: 'select',
       options: {

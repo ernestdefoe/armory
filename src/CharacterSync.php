@@ -44,8 +44,11 @@ class CharacterSync
         $found = 0;
         foreach ($profile['wow_accounts'] ?? [] as $wow) {
             foreach ($wow['characters'] ?? [] as $c) {
-                $realmSlug = $c['realm']['slug'] ?? null;
-                $name = $c['name'] ?? null;
+                // Forever has rulesets, not realms: the ruleset stands in for the
+                // realm and the name carries the surname that addresses it.
+                $forever = $this->api->forever();
+                $realmSlug = $forever ? BlizzardApi::foreverRuleset($c) : ($c['realm']['slug'] ?? null);
+                $name = $forever ? BlizzardApi::foreverName($c) : ($c['name'] ?? null);
                 if (! $realmSlug || ! $name) {
                     continue;
                 }
