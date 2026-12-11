@@ -17,14 +17,9 @@ import TokenWidget from './components/TokenWidget';
 import SetPasswordModal from './components/SetPasswordModal';
 import { processWowItems } from './wowItems';
 
-app.initializers.add('ernestdefoe-armory', () => {
-  // Code-split: each page is its own chunk, fetched the first time someone
-  // opens it, so the character sheet never rides along on every other page.
-  app.routes['armory'] = { path: '/armory', component: () => import('./components/ArmoryPage') };
-  app.routes['armory.guildpage'] = { path: '/guild', component: () => import('./components/GuildPage') };
-  app.routes['armory.guildpage.member'] = { path: '/guild/:realm/:name', component: () => import('./components/GuildPage') };
-  app.routes['armory.crafting.page'] = { path: '/crafting', component: () => import('./components/CraftingPage') };
+export { default as extend } from './extend';
 
+app.initializers.add('ernestdefoe-armory', () => {
   // Blizzard's render CDN occasionally 500s on freshly released item/character
   // media (cross-origin failures also surface as a "CORS" console error). Swap
   // any failed WoW image to a transparent pixel so the bordered gear slot /
