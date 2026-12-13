@@ -60,11 +60,11 @@ Admin → Armory:
 
 ```bash
 composer require ernestdefoe/armory
-php flarum migrate
+php flarum extension:enable ernestdefoe-armory
 php flarum cache:clear
 ```
 
-Then enable **Armory** in the admin panel and:
+Enabling runs Armory's migrations; you can enable it in the admin panel instead of with the command. Then:
 
 1. Create a Battle.net API client at [develop.battle.net/access/clients](https://develop.battle.net/access/clients), with its **Redirect URL** set to `https://YOUR-FORUM/auth/battlenet/callback`.
 2. In **Admin → Armory**, paste the **Client ID** and **Client Secret** and choose your default region.
@@ -73,7 +73,7 @@ Then enable **Armory** in the admin panel and:
 ## Updating
 
 ```bash
-composer require ernestdefoe/armory:^0.16
+composer update ernestdefoe/armory
 php flarum migrate
 php flarum cache:clear
 ```
